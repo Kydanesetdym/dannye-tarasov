@@ -1,0 +1,134 @@
+===== python --version =====
+Python 3.13.15
+exit_code=0
+
+===== prepare =====
+Создана учебная структура: C:\Users\User\Desktop\tarasov\workspace
+exit_code=0
+
+===== scan --pattern *.txt =====
+[
+  {
+    "name": "log.txt",
+    "relative_path": "log.txt",
+    "size_bytes": 37,
+    "modified": "2026-11-28T14:33:33"
+  },
+  {
+    "name": "notes.txt",
+    "relative_path": "notes.txt",
+    "size_bytes": 84,
+    "modified": "2026-11-28T14:33:33"
+  },
+  {
+    "name": "task.txt",
+    "relative_path": "nested\\task.txt",
+    "size_bytes": 55,
+    "modified": "2026-11-28T14:33:33"
+  }
+]
+exit_code=0
+
+===== scan --pattern *.txt --min-size 40 =====
+[
+  {
+    "name": "notes.txt",
+    "relative_path": "notes.txt",
+    "size_bytes": 84,
+    "modified": "2026-11-28T14:33:33"
+  },
+  {
+    "name": "task.txt",
+    "relative_path": "nested\\task.txt",
+    "size_bytes": 55,
+    "modified": "2026-11-28T14:33:33"
+  }
+]
+exit_code=0
+
+===== pack team_A -> team_B (notes.txt) =====
+Создан пакет: C:\Users\User\Desktop\tarasov\workspace\outbox\team_A__team_B__notes.zip
+exit_code=0
+
+===== receive as team_B =====
+Принято: C:\Users\User\Desktop\tarasov\workspace\inbox\notes.txt
+exit_code=0
+
+===== SHA-256 original vs received =====
+source  : d2bc5eb722d041779bee8ea7f2e268af16fe51a89d89ef8f9946c03243d99777
+received: d2bc5eb722d041779bee8ea7f2e268af16fe51a89d89ef8f9946c03243d99777
+exit_code=0
+
+===== wrong recipient team_C (expected ValueError) =====
+Traceback (most recent call last):
+  File "C:\Users\User\Desktop\tarasov\file_exchange_starter.py", line 185, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\User\Desktop\tarasov\file_exchange_starter.py", line 178, in main
+    print("Принято:", receive_package(Path(args.package), INBOX, args.recipient))
+                      ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\tarasov\file_exchange_starter.py", line 126, in receive_package
+    raise ValueError(
+        "Пакет адресован другой команде: " + str(manifest.get("recipient"))
+    )
+ValueError: Пакет адресован другой команде: team_B
+exit_code=1
+
+===== tamper_demo =====
+Создан повреждённый тестовый пакет: workspace\outbox\corrupted_team_A__team_B__notes.zip
+Исходный пакет не изменён.
+exit_code=0
+
+===== receive corrupted package (expected ValueError) =====
+Traceback (most recent call last):
+  File "C:\Users\User\Desktop\tarasov\file_exchange_starter.py", line 185, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\User\Desktop\tarasov\file_exchange_starter.py", line 178, in main
+    print("Принято:", receive_package(Path(args.package), INBOX, args.recipient))
+                      ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\tarasov\file_exchange_starter.py", line 137, in receive_package
+    raise ValueError("SHA-256 не совпадает с манифестом")
+ValueError: SHA-256 не совпадает с манифестом
+exit_code=1
+
+===== inbox contents after rejected transfers =====
+notes.txt (84 bytes)
+
+===== pack team_B -> team_A (nested/task.txt) =====
+Создан пакет: C:\Users\User\Desktop\tarasov\workspace\outbox\team_B__team_A__task.zip
+exit_code=0
+
+===== receive as team_A =====
+Принято: C:\Users\User\Desktop\tarasov\workspace\inbox\task.txt
+exit_code=0
+
+===== SHA-256 reverse exchange =====
+source  : e7bf179a5496ca4f08a30f4c28da21f9edbd2b15b14c66ce801bc29310d02d26
+received: e7bf179a5496ca4f08a30f4c28da21f9edbd2b15b14c66ce801bc29310d02d26
+exit_code=0
+
+===== report (CSV) =====
+Отчёт: C:\Users\User\Desktop\tarasov\workspace\report.csv
+exit_code=0
+
+===== report.csv content =====
+name,relative_path,size_bytes,modified
+log.txt,log.txt,37,2026-11-28T14:33:33
+notes.txt,notes.txt,84,2026-11-28T14:33:33
+sample.bin,sample.bin,5,2026-11-28T14:33:33
+task.txt,nested\task.txt,55,2026-11-28T14:33:33
+
+===== unittest -v =====
+test_01_scan_pattern (test_selfcheck.FileExchangeChecks.test_01_scan_pattern) ... ok
+test_02_sha256 (test_selfcheck.FileExchangeChecks.test_02_sha256) ... ok
+test_03_exchange (test_selfcheck.FileExchangeChecks.test_03_exchange) ... ok
+test_04_corrupted_file_is_rejected (test_selfcheck.FileExchangeChecks.test_04_corrupted_file_is_rejected) ... ok
+test_05_csv_report (test_selfcheck.FileExchangeChecks.test_05_csv_report) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.032s
+
+OK
+exit_code=0
+
